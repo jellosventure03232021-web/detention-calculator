@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Detention Calculator</title>
+
+<!-- React + ReactDOM + Babel CDNs -->
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+  :root {
+    --navy: #0f2540;
+    --navy-light: #1b3a5c;
+    --accent: #2f7ed8;
+    --accent-dark: #1f5fa8;
+    --bg: #f2f5f9;
+    --card: #ffffff;
+    --border: #d7dee7;
+    --text: #1c2b3a;
+    --muted: #6b7c8f;
+    --readonly-bg: #eef2f6;
+    --danger: #b3261e;
+    --danger-dark: #8f1e18;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px;
+  }
+
+  #root { width: 100%; display: flex; justify-content: center; }
+
+  .card {
+    background: var(--card);
+    width: 100%;
+    max-width: 520px;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(15, 37, 64, 0.12);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .card-header {
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    color: #fff;
+    padding: 22px 28px;
+  }
+
+  .card-header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+
+  .card-header p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #c9d8e8;
+  }
+
+  .card-body {
+    padding: 26px 28px 8px;
+  }
+
+  .field {
+    margin-bottom: 18px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+
+  .hint {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: 6px;
+  }
+
+  .info-detail {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--accent-dark);
+    background: #eaf3fc;
+    border: 1px solid #c8def5;
+    border-radius: 7px;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    font-weight: 400;
+  }
+
+  .info-detail strong {
+    font-weight: 600;
+  }
+
+  .info-pending {
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .info-icon {
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    font-style: italic;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+  }
+
+  input[type="date"],
+  input[type="number"] {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input[type="date"]:focus,
+  input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(47, 126, 216, 0.15);
+  }
+
+  input[readonly] {
+    background: var(--readonly-bg);
+    color: var(--navy);
+    font-weight: 600;
+    cursor: not-allowed;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px dashed var(--border);
+    margin: 22px 0 20px;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    padding: 6px 28px 26px;
+  }
+
+  button {
+    flex: 1;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 9px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.06s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  button:active { transform: translateY(1px); }
+
+  .btn-calc {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(47, 126, 216, 0.35);
+  }
+  .btn-calc:hover { background: var(--accent-dark); }
+
+  .btn-clear {
+    background: #fff;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+  }
+  .btn-clear:hover { background: #fbeceb; color: var(--danger-dark); border-color: var(--danger-dark); }
+
+  .error-banner {
+    margin: 0 28px 16px;
+    padding: 10px 14px;
+    background: #fdecea;
+    border: 1px solid #f5c2bf;
+    color: var(--danger-dark);
+    font-size: 12.5px;
+    border-radius: 8px;
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 28px 20px;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState } = React;
+
+function daysBetween(dateA, dateB) {
+  // returns dateA - dateB in whole days
+  const a = new Date(dateA + "T00:00:00");
+  const b = new Date(dateB + "T00:00:00");
+  const msPerDay = 1000 * 60 * 60 * 24;
+  return Math.round((a.getTime() - b.getTime()) / msPerDay);
+}
+
+function toDateStr(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function todayStr() {
+  return toDateStr(new Date());
+}
+
+function addDays(dateStr, days) {
+  const d = new Date(dateStr + "T00:00:00");
+  d.setDate(d.getDate() + days);
+  return toDateStr(d);
+}
+
+function formatDisplayDate(dateStr) {
+  const d = new Date(dateStr + "T00:00:00");
+  return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+}
+
+function App() {
+  const [loadDate, setLoadDate] = useState("");
+  const [emptyPickUpDate, setEmptyPickUpDate] = useState("");
+  const [freeDay, setFreeDay] = useState("");
+  const [logic6, setLogic6] = useState("");
+  const [rollDate, setRollDate] = useState("");
+  const [detention, setDetention] = useState("");
+  const [error, setError] = useState("");
+
+  const maxDate = todayStr();
+
+  const handleLoadDateChange = (value) => {
+    if (value && value > maxDate) {
+      setError("Load Date cannot be in the future. The latest allowed date is today.");
+      return;
+    }
+    setError("");
+    setLoadDate(value);
+  };
+
+  const handleEmptyPickUpChange = (value) => {
+    if (value && value > maxDate) {
+      setError("Empty Pick Up Date cannot be in the future. The latest allowed date is today.");
+      return;
+    }
+    setError("");
+    setEmptyPickUpDate(value);
+  };
+
+  const handleLogic6Change = (value) => {
+    if (value && value > maxDate) {
+      setError("Logic 6 cannot be in the future. The latest allowed date is today.");
+      return;
+    }
+    setError("");
+    setLogic6(value);
+  };
+
+  const handleFreeDayChange = (value) => {
+    // Free Day must not accept negative values
+    if (value !== "" && Number(value) < 0) {
+      setError("Free Day cannot be negative.");
+      return;
+    }
+    setError("");
+    setFreeDay(value);
+  };
+
+  const handleCalculate = () => {
+    setError("");
+
+    if (!loadDate || !emptyPickUpDate || !logic6) {
+      setError("Please fill in Load Date, Empty Pick Up Date, and Logic 6 before calculating.");
+      return;
+    }
+    if (loadDate > maxDate || emptyPickUpDate > maxDate || logic6 > maxDate) {
+      setError("Dates cannot be in the future. The latest allowed date is today.");
+      return;
+    }
+    if (freeDay === "" || isNaN(Number(freeDay))) {
+      setError("Please enter a valid Free Day number.");
+      return;
+    }
+
+    const freeDayNum = Number(freeDay);
+    if (freeDayNum < 0) {
+      setError("Free Day cannot be negative.");
+      return;
+    }
+
+    // If Load Date is earlier than Logic 6, Roll Date is zero
+    const roll = loadDate < logic6 ? 0 : daysBetween(loadDate, logic6);
+
+    // Detention never displays below zero
+    const detentionVal = Math.max(
+      0,
+      (daysBetween(loadDate, emptyPickUpDate) + 1) - freeDayNum - roll
+    );
+
+    setRollDate(String(roll));
+    setDetention(String(detentionVal));
+  };
+
+  const handleClear = () => {
+    setLoadDate("");
+    setEmptyPickUpDate("");
+    setFreeDay("");
+    setLogic6("");
+    setRollDate("");
+    setDetention("");
+    setError("");
+  };
+
+  return (
+    <div className="card">
+      <div className="card-header">
+        <h1>Detention Calculator</h1>
+        <p>Load / Empty Pick Up / Roll Date computation</p>
+      </div>
+
+      <div className="card-body">
+        <div className="field">
+          <label>Load Date</label>
+          <input
+            type="date"
+            max={maxDate}
+            value={loadDate}
+            onChange={(e) => handleLoadDateChange(e.target.value)}
+          />
+        </div>
+
+        <div className="field">
+          <label>Empty Pick Up Date</label>
+          <input
+            type="date"
+            max={maxDate}
+            value={emptyPickUpDate}
+            onChange={(e) => handleEmptyPickUpChange(e.target.value)}
+          />
+        </div>
+
+        <div className="field">
+          <label>Free Day <span className="hint">(number, 0 or higher)</span></label>
+          <input
+            type="number"
+            step="1"
+            min="0"
+            value={freeDay}
+            onChange={(e) => handleFreeDayChange(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "-" || e.key === "e") e.preventDefault(); }}
+            placeholder="e.g. 4"
+          />
+        </div>
+
+        <div className="field">
+          <label>Logic 6</label>
+          <div className="info-detail">
+            <span className="info-icon">i</span>
+            <span>
+              Formula guide: <strong>Empty Pick Up Date − 2 days</strong>
+              {emptyPickUpDate
+                ? <> = <strong>{formatDisplayDate(addDays(emptyPickUpDate, -2))}</strong></>
+                : <span className="info-pending"> (select Empty Pick Up Date first)</span>}
+            </span>
+          </div>
+          <input
+            type="date"
+            max={maxDate}
+            value={logic6}
+            onChange={(e) => handleLogic6Change(e.target.value)}
+          />
+        </div>
+
+        <hr className="divider" />
+
+        <div className="results-grid">
+          <div className="field">
+            <label>Roll Date</label>
+            <input type="text" value={rollDate} readOnly />
+          </div>
+          <div className="field">
+            <label>Detention</label>
+            <input type="text" value={detention} readOnly />
+          </div>
+        </div>
+      </div>
+
+      {error && <div className="error-banner">{error}</div>}
+
+      <div className="btn-row">
+        <button className="btn-calc" onClick={handleCalculate}>Calculate</button>
+        <button className="btn-clear" onClick={handleClear}>Clear</button>
+      </div>
+
+      <div className="footer-note">
+        Logic 6 = Empty Pick Up Date − 2 days &nbsp;|&nbsp; Roll Date = 0 if Load Date is before Logic 6, else Load Date − Logic 6<br />
+        Detention = MAX(0, ((Load Date − Empty Pick Up Date) + 1) − Free Day − Roll Date)
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
